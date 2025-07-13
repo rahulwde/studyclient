@@ -1,88 +1,146 @@
-// Navbar.jsx
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
-import { NavLink } from "react-router";
+import {
+  FaCode,
+  FaUserCircle,
+  FaSignOutAlt,
+  FaSignInAlt,
+  FaChalkboardTeacher,
+  FaBook,
+  FaLaptopCode,
+  FaBars,
+  FaTimes,
+  FaWheelchair
+} from "react-icons/fa";
+import { Link, NavLink } from "react-router";
 
-const NavBar = () => {
-  const [isOpen, setIsOpen] = useState(false);
+const Navbar = ({ user, role, handleLogout }) => {
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navLinks = [
-    { path: "/", label: "Home" },
-    { path: "/tutors", label: "Tutors" },
-    { path: "/sessions", label: "Study Sessions" },
-    { path: "/announcements", label: "Announcements" },
+  const navItems = [
+    { name: "Home", path: "/", icon: <FaCode /> },
+    { name: "Sessions", path: "/sessions", icon: <FaChalkboardTeacher /> },
+    { name: "Resources", path: "/resources", icon: <FaBook /> },
+    { name: "Accessibility", path: "/accessibility", icon: <FaWheelchair /> },
   ];
 
-  const activeStyle = "text-blue-500 font-semibold";
-  const defaultStyle = "text-gray-700 dark:text-gray-200 hover:text-blue-500";
+  const dashboardPath = role ? `/dashboard/${role}` : "/dashboard";
 
   return (
-    <nav className="bg-white dark:bg-gray-900 shadow">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16 items-center">
-          {/* Logo */}
-          <div className="flex-shrink-0">
-            <h1 className="text-xl font-bold text-blue-600">StudyHub</h1>
-          </div>
+    <nav className="bg-white shadow-md sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 py-2 flex justify-between items-center">
+        {/* Logo */}
+        <Link to="/" className="text-2xl font-bold text-blue-600 flex items-center gap-1">
+          <FaLaptopCode className="text-xl" />
+          ProgAccess
+        </Link>
 
-          {/* Desktop NavLinks */}
-          <div className="hidden md:flex space-x-6 items-center">
-            {navLinks.map(({ path, label }) => (
-              <NavLink
-                key={path}
-                to={path}
-                className={({ isActive }) =>
-                  isActive ? activeStyle : defaultStyle
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
+        {/* Desktop Menu */}
+        <div className="hidden md:flex items-center gap-6">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.name}
+              to={item.path}
+              className={({ isActive }) =>
+                `flex items-center gap-1 ${
+                  isActive ? "text-blue-600 font-semibold" : "text-gray-700 hover:text-blue-500"
+                }`
+              }
+            >
+              {item.icon}
+              {item.name}
+            </NavLink>
+          ))}
 
-            {/* Auth buttons */}
+          {user && (
+            <NavLink
+              to={dashboardPath}
+              className="text-gray-700 hover:text-blue-500 flex items-center gap-1"
+            >
+              <FaUserCircle />
+              Dashboard
+            </NavLink>
+          )}
+
+          {user ? (
+            <button
+              onClick={handleLogout}
+              className="text-red-600 hover:text-red-800 flex items-center gap-1"
+            >
+              <FaSignOutAlt />
+              Logout
+            </button>
+          ) : (
             <NavLink
               to="/login"
-              className="bg-blue-500 text-white px-4 py-1.5 rounded hover:bg-blue-600"
+              className="px-4 py-1 border border-blue-600 text-blue-600 rounded hover:bg-blue-50 flex items-center gap-1"
             >
+              <FaSignInAlt />
               Login
             </NavLink>
-          </div>
+          )}
+        </div>
 
-          {/* Mobile Hamburger */}
-          <div className="md:hidden">
-            <button onClick={() => setIsOpen(!isOpen)}>
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
+        {/* Mobile Toggle */}
+        <div className="md:hidden">
+          <button
+            aria-label={mobileOpen ? "Close Menu" : "Open Menu"}
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="text-gray-800 focus:outline-none"
+          >
+            {mobileOpen ? <FaTimes className="w-6 h-6" /> : <FaBars className="w-6 h-6" />}
+          </button>
         </div>
       </div>
 
       {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden px-4 pb-4 space-y-2">
-          {navLinks.map(({ path, label }) => (
+      {mobileOpen && (
+        <div className="md:hidden bg-white px-4 pb-4">
+          {navItems.map((item) => (
             <NavLink
-              key={path}
-              to={path}
-              onClick={() => setIsOpen(false)}
-              className={({ isActive }) =>
-                `block ${isActive ? activeStyle : defaultStyle}`
-              }
+              key={item.name}
+              to={item.path}
+              onClick={() => setMobileOpen(false)}
+              className="block py-2 text-gray-700 flex items-center gap-2"
             >
-              {label}
+              {item.icon}
+              {item.name}
             </NavLink>
           ))}
-          <NavLink
-            to="/login"
-            onClick={() => setIsOpen(false)}
-            className="block bg-blue-500 text-white px-4 py-1.5 rounded hover:bg-blue-600"
-          >
-            Login
-          </NavLink>
+          {user && (
+            <NavLink
+              to={dashboardPath}
+              onClick={() => setMobileOpen(false)}
+              className="block py-2 text-gray-700 flex items-center gap-2"
+            >
+              <FaUserCircle />
+              Dashboard
+            </NavLink>
+          )}
+          {user ? (
+            <button
+              onClick={() => {
+                handleLogout();
+                setMobileOpen(false);
+              }}
+              className="block w-full text-left py-2 text-red-600 flex items-center gap-2"
+            >
+              <FaSignOutAlt />
+              Logout
+            </button>
+          ) : (
+            <NavLink
+              to="/login"
+              onClick={() => setMobileOpen(false)}
+              className="block py-2 text-blue-600 flex items-center gap-2"
+            >
+              <FaSignInAlt />
+              Login
+            </NavLink>
+          )}
         </div>
       )}
     </nav>
   );
 };
 
-export default NavBar;
+export default Navbar;
