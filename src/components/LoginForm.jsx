@@ -33,15 +33,18 @@ const LoginForm = () => {
       alert(error.message); // You can replace this with toast
     }
   };
-  const handleGoogleLogin = async () => {
-    try {
-      const result = await googleSignIn();
-      setUser(result.user);
-      navigate(from, { replace: true });
-    } catch (error) {
-      console.error("Google Sign-In Error:", error.message);
-      alert(error.message);
-    }
+  const handleGoogleLogin = () => {
+    googleSignIn()
+      .then(result => {
+        // Swal.fire("Success", "Google Login successful!", "success");
+        console.log(result)
+                navigate(from, { replace: true });
+
+      
+      })
+      .catch(error => {
+        // Swal.fire("Error", error.message, "error");
+      });
   };
 
   return (

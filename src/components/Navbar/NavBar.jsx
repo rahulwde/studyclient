@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { use, useState } from "react";
 import {
   FaCode,
   FaUserCircle,
@@ -12,10 +12,9 @@ import {
   FaWheelchair
 } from "react-icons/fa";
 import { Link, NavLink } from "react-router";
-
+ 
 const Navbar = ({ user, role, handleLogout }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-
   const navItems = [
     { name: "Home", path: "/", icon: <FaCode /> },
     { name: "Sessions", path: "/sessions", icon: <FaChalkboardTeacher /> },
