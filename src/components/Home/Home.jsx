@@ -4,6 +4,8 @@ import WhyChooseUs from '../WhyChooseUs';
 import WhatWeOffer from '../WhatWeOffer';
 import RequestFreeTrial from '../RequestFreeTrial ';
 import SubjectCategories from '../SubjectCategories';
+import ClientTestimonials from '../ClientTestimonials';
+// import OurClientsSay from '../OurClientsSay';
 
 const Home = () => {
   return (
@@ -13,6 +15,8 @@ const Home = () => {
       <WhatWeOffer/>
       <RequestFreeTrial/>
       <SubjectCategories/>
+      {/* <OurClientsSay/> */}
+      {/* <ClientTestimonials/> */}
      </div>
   );
 };
