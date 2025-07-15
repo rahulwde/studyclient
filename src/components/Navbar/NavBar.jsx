@@ -1,4 +1,4 @@
-import { use, useState } from "react";
+import { use, useState,  } from "react";
 import {
   FaCode,
   FaUserCircle,
@@ -11,10 +11,14 @@ import {
   FaTimes,
   FaWheelchair
 } from "react-icons/fa";
+ import { AuthContext } from "../Context/AuthContext";
 import { Link, NavLink } from "react-router";
  
-const Navbar = ({ user, role, handleLogout }) => {
+const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, logOut } = use(AuthContext);  
+  const role = user?.role || null;
+
   const navItems = [
     { name: "Home", path: "/", icon: <FaCode /> },
     { name: "Sessions", path: "/sessions", icon: <FaChalkboardTeacher /> },
@@ -62,7 +66,7 @@ const Navbar = ({ user, role, handleLogout }) => {
 
           {user ? (
             <button
-              onClick={handleLogout}
+              onClick={logOut}
               className="text-red-600 hover:text-red-800 flex items-center gap-1"
             >
               <FaSignOutAlt />
