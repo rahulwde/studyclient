@@ -3,7 +3,8 @@ import MainLayout from "../Mainlayout/MainLayout";
 import Home from "../components/Home/Home";
 import LoginForm from "../components/LoginForm";
 import CreateStudySessionForm from "../Dashboard/Tutor/CreateStudySessionForm";
-
+import AdminDashbord from "../Dashboard/Tutor/AdminDashboard/UserMange";
+ 
 
 
 
@@ -27,7 +28,12 @@ export const router = createBrowserRouter([
       {
         path:"createSession",
         Component : CreateStudySessionForm 
-      }
+      },
+ 
     ]
   },
+  {
+    path:"/dashBoard",
+    element:<AdminDashbord></AdminDashbord>
+  }
 ]);

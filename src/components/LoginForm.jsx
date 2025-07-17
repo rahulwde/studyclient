@@ -3,13 +3,15 @@ import { useForm } from "react-hook-form";
 import { FcGoogle } from "react-icons/fc";
 import { AuthContext } from "./Context/AuthContext";
 import { useLocation, useNavigate } from "react-router";
+import axios from "axios";
+import useAxiosSecure from "../hooks/useAxiosSecure";
 
 const LoginForm = () => {
   const [isLogin, setIsLogin] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || "/";
-
+ const axiosSecure = useAxiosSecure()
   const { signIn, googleSignIn, createUser, setUser } = use(AuthContext);
   const {
     register,
@@ -25,7 +27,15 @@ const LoginForm = () => {
         navigate(from, { replace: true });
       } else {
         const userCredential = await createUser(data.email, data.password);
-        await setUser(userCredential.user); // You can also update displayName here
+        await setUser(userCredential.user); 
+        // You can also update displayName here
+        const usersData = {
+          role :"student",
+         name : userCredential.user.displayName,
+         email : userCredential.user.email,
+        }
+        axiosSecure.post("/users", usersData ).then(res=>console.log(res.data))
+        // axios.post("/users",usersData).then(res=>console.log(res.data))
         navigate(from, { replace: true });
       }
     } catch (error) {
