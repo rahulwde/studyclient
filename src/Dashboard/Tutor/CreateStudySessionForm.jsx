@@ -16,10 +16,11 @@ import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { AuthContext } from "../../components/Context/AuthContext";
 import Swal from "sweetalert2";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
- 
+
 const CreateStudySession = ({ isAdmin }) => {
-  const { user } = use(AuthContext); // ✅ getting user from context
-const axiosSecure = useAxiosSecure()
+  const { user } = use(AuthContext);
+  const axiosSecure = useAxiosSecure();
+
   const {
     control,
     register,
@@ -28,26 +29,53 @@ const axiosSecure = useAxiosSecure()
     formState: { errors },
   } = useForm();
 
-  const onSubmit = (data) => {
-     const sessionData = {
-      tutorName: user?.displayName || "",
-      tutorEmail: user?.email || "",
-      ...data,
-      status: "pending",
-      createdAt: new Date(),
-    };
-     try {
-         axiosSecure.post("/sessions", sessionData)
-         .then(res=>{
-          console.log(res)
-         })
-       Swal.fire({
+  const handleImageUpload = async (imageFile) => {
+    const formData = new FormData();
+    formData.append("image", imageFile);
+
+    const imgbbApi = `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMGBB_API_KEY}`;
+    const res = await fetch(imgbbApi, {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await res.json();
+    return data.data.url;
+  };
+
+  const onSubmit = async (data) => {
+    try {
+      let imageUrl = "";
+      if (data.image && data.image.length > 0) {
+        imageUrl = await handleImageUpload(data.image[0]);
+      }
+
+      const sessionData = {
+        tutorName: user?.displayName || "",
+        tutorEmail: user?.email || "",
+        description: data.description,
+        registrationStart: data.registrationStart,
+        registrationEnd: data.registrationEnd,
+        classStart: data.classStart,
+        classEnd: data.classEnd,
+        duration: data.duration,
+        fee: data.fee || 0,
+        status: "pending",
+        image: imageUrl,
+        createdAt: new Date(),
+      };
+
+      const res = await axiosSecure.post("/sessions", sessionData);
+      console.log(res);
+
+      Swal.fire({
         icon: "success",
         title: "Study Session Created!",
         text: "Your session has been saved successfully.",
         background: "#343455",
         color: "white",
       });
+
       reset();
     } catch (error) {
       Swal.fire({
@@ -59,7 +87,6 @@ const axiosSecure = useAxiosSecure()
       });
       console.error("Submission Error:", error);
     }
-    console.log("Study Session Data:", sessionData);
   };
 
   return (
@@ -92,7 +119,6 @@ const axiosSecure = useAxiosSecure()
         </Typography>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          {/* Name */}
           <TextField
             label="Tutor Name"
             fullWidth
@@ -102,7 +128,6 @@ const axiosSecure = useAxiosSecure()
             sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
           />
 
-          {/* Email */}
           <TextField
             label="Tutor Email"
             fullWidth
@@ -112,7 +137,6 @@ const axiosSecure = useAxiosSecure()
             sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
           />
 
-          {/* Description */}
           <TextField
             label="Session Description"
             fullWidth
@@ -122,10 +146,7 @@ const axiosSecure = useAxiosSecure()
             {...register("description", { required: true })}
             error={!!errors.description}
             helperText={errors.description && "Description is required"}
-            sx={{
-              textarea: { color: "#ffffff" },
-              label: { color: "#ffffff" },
-            }}
+            sx={{ textarea: { color: "#ffffff" }, label: { color: "#ffffff" } }}
           />
 
           <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -144,20 +165,14 @@ const axiosSecure = useAxiosSecure()
                           {...params}
                           fullWidth
                           error={!!errors.registrationStart}
-                          helperText={
-                            errors.registrationStart && "Required"
-                          }
-                          sx={{
-                            input: { color: "#ffffff" },
-                            label: { color: "#ffffff" },
-                          }}
+                          helperText={errors.registrationStart && "Required"}
+                          sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
                         />
                       )}
                     />
                   )}
                 />
               </Grid>
-
               <Grid item xs={12} sm={6}>
                 <Controller
                   name="registrationEnd"
@@ -172,20 +187,14 @@ const axiosSecure = useAxiosSecure()
                           {...params}
                           fullWidth
                           error={!!errors.registrationEnd}
-                          helperText={
-                            errors.registrationEnd && "Required"
-                          }
-                          sx={{
-                            input: { color: "#ffffff" },
-                            label: { color: "#ffffff" },
-                          }}
+                          helperText={errors.registrationEnd && "Required"}
+                          sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
                         />
                       )}
                     />
                   )}
                 />
               </Grid>
-
               <Grid item xs={12} sm={6}>
                 <Controller
                   name="classStart"
@@ -201,17 +210,13 @@ const axiosSecure = useAxiosSecure()
                           fullWidth
                           error={!!errors.classStart}
                           helperText={errors.classStart && "Required"}
-                          sx={{
-                            input: { color: "#ffffff" },
-                            label: { color: "#ffffff" },
-                          }}
+                          sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
                         />
                       )}
                     />
                   )}
                 />
               </Grid>
-
               <Grid item xs={12} sm={6}>
                 <Controller
                   name="classEnd"
@@ -227,10 +232,7 @@ const axiosSecure = useAxiosSecure()
                           fullWidth
                           error={!!errors.classEnd}
                           helperText={errors.classEnd && "Required"}
-                          sx={{
-                            input: { color: "#ffffff" },
-                            label: { color: "#ffffff" },
-                          }}
+                          sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
                         />
                       )}
                     />
@@ -240,7 +242,6 @@ const axiosSecure = useAxiosSecure()
             </Grid>
           </LocalizationProvider>
 
-          {/* Duration */}
           <TextField
             label="Session Duration (e.g. 4 weeks)"
             fullWidth
@@ -251,7 +252,6 @@ const axiosSecure = useAxiosSecure()
             sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
           />
 
-          {/* Fee */}
           <TextField
             label="Registration Fee"
             type="number"
@@ -263,7 +263,6 @@ const axiosSecure = useAxiosSecure()
             sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
           />
 
-          {/* Status */}
           <TextField
             label="Status"
             select
@@ -278,8 +277,17 @@ const axiosSecure = useAxiosSecure()
             }}
           >
             <MenuItem value="pending">Pending</MenuItem>
-            
           </TextField>
+
+          <TextField
+            type="file"
+            fullWidth
+            margin="normal"
+            inputProps={{ accept: "image/*" }}
+            {...register("image", { required: true })}
+            sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
+            helperText={errors.image && "Image is required"}
+          />
 
           <Button
             type="submit"

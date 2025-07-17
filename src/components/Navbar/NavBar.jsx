@@ -1,7 +1,6 @@
-import { use, useState,  } from "react";
+import React, { useState,  use } from "react";
 import {
   FaCode,
-  FaUserCircle,
   FaSignOutAlt,
   FaSignInAlt,
   FaChalkboardTeacher,
@@ -9,16 +8,16 @@ import {
   FaLaptopCode,
   FaBars,
   FaTimes,
-  FaWheelchair
+  FaWheelchair,
 } from "react-icons/fa";
- import { AuthContext } from "../Context/AuthContext";
+import { AuthContext } from "../Context/AuthContext";
 import { Link, NavLink } from "react-router";
  
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, logOut } = use(AuthContext);  
+  const { user, logOut } = use(AuthContext); // useContext ঠিকমত
   const role = user?.role || null;
-
+  // console.log(user.photoURL)
   const navItems = [
     { name: "Home", path: "/", icon: <FaCode /> },
     { name: "Sessions", path: "/sessions", icon: <FaChalkboardTeacher /> },
@@ -27,6 +26,15 @@ const Navbar = () => {
   ];
 
   const dashboardPath = role ? `/dashboard/${role}` : "/dashboard";
+
+  const handleLogout = async () => {
+    try {
+      await logOut();
+      // Optionally: navigate to login or home page after logout
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
 
   return (
     <nav className="bg-white shadow-md sticky top-0 z-50">
@@ -57,16 +65,26 @@ const Navbar = () => {
           {user && (
             <NavLink
               to={dashboardPath}
-              className="text-gray-700 hover:text-blue-500 flex items-center gap-1"
+              className="text-gray-700 hover:text-blue-500 flex items-center gap-2"
             >
-              <FaUserCircle />
+              {/* ইউজারের ছবি */}
+              {user.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.displayName || "User"}
+                  className="w-8 h-8 rounded-full object-cover"
+                />
+              ) : (
+                // fallback icon
+                <FaSignInAlt className="w-6 h-6" />
+              )}
               Dashboard
             </NavLink>
           )}
 
           {user ? (
             <button
-              onClick={logOut}
+              onClick={handleLogout}
               className="text-red-600 hover:text-red-800 flex items-center gap-1"
             >
               <FaSignOutAlt />
@@ -115,7 +133,15 @@ const Navbar = () => {
               onClick={() => setMobileOpen(false)}
               className="block py-2 text-gray-700 flex items-center gap-2"
             >
-              <FaUserCircle />
+              {user.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.displayName || "User"}
+                  className="w-8 h-8 rounded-full object-cover"
+                />
+              ) : (
+                <FaSignInAlt className="w-6 h-6" />
+              )}
               Dashboard
             </NavLink>
           )}

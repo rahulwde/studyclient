@@ -4,6 +4,8 @@ import Home from "../components/Home/Home";
 import LoginForm from "../components/LoginForm";
 import CreateStudySessionForm from "../Dashboard/Tutor/CreateStudySessionForm";
 import AdminDashbord from "../Dashboard/Tutor/AdminDashboard/UserMange";
+import RegisterForm from "../components/RegisterForm";
+import MyStudySessions from "../Dashboard/ModaratorDashboard/MyStudySessions";
  
 
 
@@ -26,9 +28,17 @@ export const router = createBrowserRouter([
         element: <LoginForm/>
       },
       {
+        path:"register",
+        element:<RegisterForm></RegisterForm>
+      },
+      {
         path:"createSession",
         Component : CreateStudySessionForm 
       },
+      {
+        path:"mySession",
+        element:<MyStudySessions></MyStudySessions>
+      }
  
     ]
   },
