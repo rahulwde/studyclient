@@ -1,74 +1,84 @@
- import { useQuery } from "@tanstack/react-query";
-import useAxiosSecure from "../../hooks/useAxiosSecure";
-import { Button } from "@mui/material";
-import Swal from "sweetalert2";
-import { AuthContext } from "../../components/Context/AuthContext";
-import { use } from "react";
+import React, { use } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import axios from 'axios';
+import Swal from 'sweetalert2';
+import { AuthContext } from '../../components/Context/AuthContext';
 
 const MyStudySessions = () => {
- const {user}= use(AuthContext)
- console.log(user?.email)
-  const axiosSecure = useAxiosSecure();
-  // console.log(user.displayName)
-  // Loading fallback
-   
+  const { user } = use(AuthContext);
+
   const { data: sessions = [], refetch } = useQuery({
-    queryKey: ["mySessions", user.email],
-    queryFn: async () => {
-      const res = await axiosSecure.get(`/sessions?tutorEmail=${user?.email}`);
-      return res.data;
-    },
+    queryKey: ['my-sessions', user?.email],
     enabled: !!user?.email,
+    queryFn: async () => {
+      const res = await axios.get(`http://localhost:5000/sessions?email=${user.email}`);
+      return res.data;
+    }
   });
 
-  const handleResendRequest = async (session) => {
-    const { _id, status, ...newSession } = session;
-    newSession.status = "pending";
-    delete newSession._id;
+  const handleResend = async (session) => {
+    const resendData = {
+      title: session.title,
+      tutorName: session.tutorName,
+      tutorEmail: session.tutorEmail,
+      sessionDescription: session.sessionDescription,
+      registrationStart: session.registrationStart,
+      registrationEnd: session.registrationEnd,
+      classStart: session.classStart,
+      classEnd: session.classEnd,
+      sessionDuration: session.sessionDuration,
+      fee: session.fee,
+      image: session.image,
+    };
 
     try {
-      await axiosSecure.post("/sessions", newSession);
-      Swal.fire("Requested", "Session resent for approval.", "success");
-      refetch();
-    } catch (err) {
-      Swal.fire("Error", err.message, "error");
+      const res = await axios.post(`http://localhost:5000/sessions`, resendData);
+      if (res.data.insertedId) {
+        Swal.fire("✅ Request Sent", "Session resent for approval", "success");
+        refetch();
+      }
+    } catch (error) {
+      console.error(error);
+      Swal.fire("❌ Error", "Failed to resend session", "error");
     }
   };
 
   return (
-    <div className="p-4">
-      <h2 className="text-2xl font-bold mb-4 text-center">My Study Sessions</h2>
-      <div className="grid gap-4 md:grid-cols-2">
-        {sessions
-          .filter(session => session.status === "approved" || session.status === "rejected")
-          .map((session) => (
-            <div key={session._id} className="border rounded-lg shadow p-4 space-y-2">
-              <h3 className="text-xl font-semibold">{session.sessionTitle}</h3>
-              <p>{session.description}</p>
-              <p className="text-sm text-gray-600">
-                Status:{" "}
-                <span
-                  className={`font-medium ${
-                    session.status === "rejected" ? "text-red-500" : "text-green-600"
-                  }`}
-                >
-                  {session.status}
-                </span>
-              </p>
+    <div className="p-6 max-w-5xl mx-auto">
+      <h2 className="text-3xl font-bold mb-6 text-white">📘 My Study Sessions</h2>
+      {sessions.length === 0 ? (
+        <p className="text-gray-300">No sessions found.</p>
+      ) : (
+        <div className="space-y-6">
+          {sessions.map((session) => {
+            const status = session.status?.toLowerCase();
 
-              {session.status === "rejected" && (
-                <Button
-                  onClick={() => handleResendRequest(session)}
-                  variant="contained"
-                  size="small"
-                  color="primary"
-                >
-                  Resend Request
-                </Button>
-              )}
-            </div>
-          ))}
-      </div>
+            return (
+              <div key={session._id} className="border border-gray-700 bg-[#2f2f50] p-5 rounded-md shadow text-white">
+                <h3 className="text-xl font-semibold mb-1">{session.title}</h3>
+                <p><span className="font-semibold">Status:</span>{" "}
+                  <span className={
+                    status === "approved" ? "text-green-400" :
+                    status === "rejected" ? "text-red-400" : "text-yellow-400"
+                  }>
+                    {status}
+                  </span>
+                </p>
+                <p><span className="font-semibold">Duration:</span> {session.sessionDuration}</p>
+
+                {status === "rejected" && (
+                  <button
+                    onClick={() => handleResend(session)}
+                    className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+                  >
+                    🔁 Resend for Approval
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

@@ -6,6 +6,7 @@ import CreateStudySessionForm from "../Dashboard/Tutor/CreateStudySessionForm";
 import AdminDashbord from "../Dashboard/Tutor/AdminDashboard/UserMange";
 import RegisterForm from "../components/RegisterForm";
 import MyStudySessions from "../Dashboard/ModaratorDashboard/MyStudySessions";
+import AdminSessions from "../Dashboard/Tutor/AdminDashboard/AdminSessions";
  
 
 
@@ -45,5 +46,9 @@ export const router = createBrowserRouter([
   {
     path:"/dashBoard",
     element:<AdminDashbord></AdminDashbord>
+  },
+  {
+    path:"/adminSession",
+    element:<AdminSessions></AdminSessions>
   }
 ]);
