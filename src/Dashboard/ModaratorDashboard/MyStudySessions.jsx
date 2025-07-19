@@ -1,11 +1,14 @@
-import React, { use } from 'react';
+import React, { use, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import { AuthContext } from '../../components/Context/AuthContext';
+import UploadMaterialModal from './UploadMaterialForm';
 
 const MyStudySessions = () => {
   const { user } = use(AuthContext);
+  const [openModal, setOpenModal] = useState(false);
+const [selectedSession, setSelectedSession] = useState(null);
 
   const { data: sessions = [], refetch } = useQuery({
     queryKey: ['my-sessions', user?.email],
@@ -28,7 +31,6 @@ const MyStudySessions = () => {
       classEnd: session.classEnd,
       sessionDuration: session.sessionDuration,
       fee: session.fee,
-      image: session.image,
     };
 
     try {
@@ -74,6 +76,24 @@ const MyStudySessions = () => {
                     🔁 Resend for Approval
                   </button>
                 )}
+                {status === "approved" && (
+  <>
+    <button
+      onClick={() => {
+        setSelectedSession(session);
+        setOpenModal(true);
+      }}
+      className="mt-4 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 ml-3"
+    >
+      📁 Upload Materials
+    </button>
+  </>
+)}<UploadMaterialModal
+  isOpen={openModal}
+  onClose={() => setOpenModal(false)}
+  session={selectedSession}
+  user={user}
+/>
               </div>
             );
           })}

@@ -29,27 +29,8 @@ const CreateStudySession = ({ isAdmin }) => {
     formState: { errors },
   } = useForm();
 
-  const handleImageUpload = async (imageFile) => {
-    const formData = new FormData();
-    formData.append("image", imageFile);
-
-    const imgbbApi = `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMGBB_API_KEY}`;
-    const res = await fetch(imgbbApi, {
-      method: "POST",
-      body: formData,
-    });
-
-    const data = await res.json();
-    return data.data.url;
-  };
-
   const onSubmit = async (data) => {
     try {
-      let imageUrl = "";
-      if (data.image && data.image.length > 0) {
-        imageUrl = await handleImageUpload(data.image[0]);
-      }
-
       const sessionData = {
         tutorName: user?.displayName || "",
         tutorEmail: user?.email || "",
@@ -61,7 +42,6 @@ const CreateStudySession = ({ isAdmin }) => {
         duration: data.duration,
         fee: data.fee || 0,
         status: "pending",
-        image: imageUrl,
         createdAt: new Date(),
       };
 
@@ -166,7 +146,10 @@ const CreateStudySession = ({ isAdmin }) => {
                           fullWidth
                           error={!!errors.registrationStart}
                           helperText={errors.registrationStart && "Required"}
-                          sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
+                          sx={{
+                            input: { color: "#ffffff" },
+                            label: { color: "#ffffff" },
+                          }}
                         />
                       )}
                     />
@@ -188,7 +171,10 @@ const CreateStudySession = ({ isAdmin }) => {
                           fullWidth
                           error={!!errors.registrationEnd}
                           helperText={errors.registrationEnd && "Required"}
-                          sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
+                          sx={{
+                            input: { color: "#ffffff" },
+                            label: { color: "#ffffff" },
+                          }}
                         />
                       )}
                     />
@@ -210,7 +196,10 @@ const CreateStudySession = ({ isAdmin }) => {
                           fullWidth
                           error={!!errors.classStart}
                           helperText={errors.classStart && "Required"}
-                          sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
+                          sx={{
+                            input: { color: "#ffffff" },
+                            label: { color: "#ffffff" },
+                          }}
                         />
                       )}
                     />
@@ -232,7 +221,10 @@ const CreateStudySession = ({ isAdmin }) => {
                           fullWidth
                           error={!!errors.classEnd}
                           helperText={errors.classEnd && "Required"}
-                          sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
+                          sx={{
+                            input: { color: "#ffffff" },
+                            label: { color: "#ffffff" },
+                          }}
                         />
                       )}
                     />
@@ -278,16 +270,6 @@ const CreateStudySession = ({ isAdmin }) => {
           >
             <MenuItem value="pending">Pending</MenuItem>
           </TextField>
-
-          <TextField
-            type="file"
-            fullWidth
-            margin="normal"
-            inputProps={{ accept: "image/*" }}
-            {...register("image", { required: true })}
-            sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
-            helperText={errors.image && "Image is required"}
-          />
 
           <Button
             type="submit"
