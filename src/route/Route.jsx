@@ -8,6 +8,10 @@ import RegisterForm from "../components/RegisterForm";
 import MyStudySessions from "../Dashboard/ModaratorDashboard/MyStudySessions";
 import AdminSessions from "../Dashboard/Tutor/AdminDashboard/AdminSessions";
 import UploadMaterialForm from "../Dashboard/ModaratorDashboard/UploadMaterialForm";
+import TutorMaterials from "../Dashboard/ModaratorDashboard/TutorMaterials";
+import AdminAllMaterials from "../Dashboard/Tutor/AdminDashboard/AdminAllMaterials";
+import StudySessionsPage from "../page/StudySessionsPage";
+import StudySessionDetailsPage from "../page/StudySessionsPage";
  
 
 
@@ -40,6 +44,15 @@ export const router = createBrowserRouter([
       {
         path:"mySession",
         element:<MyStudySessions></MyStudySessions>
+      },
+      {
+        path:"studySession",
+        Component:StudySessionsPage
+      },
+ 
+      {
+        path:"studySession/:id",
+        Component:StudySessionDetailsPage
       }
  
     ]
@@ -54,5 +67,12 @@ export const router = createBrowserRouter([
   },{
     path:"/uploadMaterial",
     element:<UploadMaterialForm></UploadMaterialForm>
+  },{
+    path:"tutormaterials",
+    Component:TutorMaterials
+  },
+  {
+    path:"adminMaterials",
+    Component:AdminAllMaterials
   }
 ]);

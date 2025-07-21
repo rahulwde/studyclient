@@ -1,5 +1,3 @@
-"use client";
-
 import React, { use } from "react";
 import {
   TextField,
@@ -17,6 +15,9 @@ import { AuthContext } from "../../components/Context/AuthContext";
 import Swal from "sweetalert2";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 
+const img_hosting_key = import.meta.env.VITE_IMGBB_API_KEY;
+const img_hosting_api = `https://api.imgbb.com/1/upload?key=${img_hosting_key}`;
+
 const CreateStudySession = ({ isAdmin }) => {
   const { user } = use(AuthContext);
   const axiosSecure = useAxiosSecure();
@@ -31,7 +32,21 @@ const CreateStudySession = ({ isAdmin }) => {
 
   const onSubmit = async (data) => {
     try {
+      const imageFile = data.image[0];
+      const formData = new FormData();
+      formData.append("image", imageFile);
+
+      // Upload image to imgbb
+      const imageRes = await fetch(img_hosting_api, {
+        method: "POST",
+        body: formData,
+      });
+      const imgData = await imageRes.json();
+      const imageUrl = imgData.data.url;
+
       const sessionData = {
+        title: data.title,
+        image: imageUrl,
         tutorName: user?.displayName || "",
         tutorEmail: user?.email || "",
         description: data.description,
@@ -46,7 +61,6 @@ const CreateStudySession = ({ isAdmin }) => {
       };
 
       const res = await axiosSecure.post("/sessions", sessionData);
-      console.log(res);
 
       Swal.fire({
         icon: "success",
@@ -70,35 +84,37 @@ const CreateStudySession = ({ isAdmin }) => {
   };
 
   return (
-    <Box
-      sx={{
-        backgroundColor: "#343455",
-        minHeight: "100vh",
-        py: 6,
-        px: 2,
-        color: "#ffffff",
-      }}
-    >
-      <Paper
-        elevation={3}
-        sx={{
-          maxWidth: 700,
-          mx: "auto",
-          p: 4,
-          backgroundColor: "#45456B",
-          borderRadius: 3,
-        }}
-      >
-        <Typography
-          variant="h4"
-          fontWeight={700}
-          gutterBottom
-          sx={{ color: "#ffffff" }}
-        >
+    <Box sx={{ backgroundColor: "#343455", minHeight: "100vh", py: 6, px: 2, color: "#ffffff" }}>
+      <Paper elevation={3} sx={{ maxWidth: 700, mx: "auto", p: 4, backgroundColor: "#45456B", borderRadius: 3 }}>
+        <Typography variant="h4" fontWeight={700} gutterBottom sx={{ color: "#ffffff" }}>
           Create Study Session
         </Typography>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          {/* Title */}
+          <TextField
+            label="Session Title"
+            fullWidth
+            margin="normal"
+            {...register("title", { required: true })}
+            error={!!errors.title}
+            helperText={errors.title && "Title is required"}
+            sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
+          />
+
+          {/* Image Upload */}
+          <TextField
+            type="file"
+            fullWidth
+            margin="normal"
+            {...register("image", { required: true })}
+            error={!!errors.image}
+            helperText={errors.image && "Image is required"}
+            inputProps={{ accept: "image/*" }}
+            sx={{ label: { color: "#ffffff" } }}
+          />
+
+          {/* Tutor Info */}
           <TextField
             label="Tutor Name"
             fullWidth
@@ -107,7 +123,6 @@ const CreateStudySession = ({ isAdmin }) => {
             InputProps={{ readOnly: true }}
             sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
           />
-
           <TextField
             label="Tutor Email"
             fullWidth
@@ -117,6 +132,7 @@ const CreateStudySession = ({ isAdmin }) => {
             sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
           />
 
+          {/* Description */}
           <TextField
             label="Session Description"
             fullWidth
@@ -129,111 +145,40 @@ const CreateStudySession = ({ isAdmin }) => {
             sx={{ textarea: { color: "#ffffff" }, label: { color: "#ffffff" } }}
           />
 
+          {/* Dates */}
           <LocalizationProvider dateAdapter={AdapterDateFns}>
             <Grid container spacing={2} mt={2}>
-              <Grid item xs={12} sm={6}>
-                <Controller
-                  name="registrationStart"
-                  control={control}
-                  rules={{ required: true }}
-                  render={({ field }) => (
-                    <DatePicker
-                      label="Registration Start"
-                      {...field}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          fullWidth
-                          error={!!errors.registrationStart}
-                          helperText={errors.registrationStart && "Required"}
-                          sx={{
-                            input: { color: "#ffffff" },
-                            label: { color: "#ffffff" },
-                          }}
-                        />
-                      )}
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Controller
-                  name="registrationEnd"
-                  control={control}
-                  rules={{ required: true }}
-                  render={({ field }) => (
-                    <DatePicker
-                      label="Registration End"
-                      {...field}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          fullWidth
-                          error={!!errors.registrationEnd}
-                          helperText={errors.registrationEnd && "Required"}
-                          sx={{
-                            input: { color: "#ffffff" },
-                            label: { color: "#ffffff" },
-                          }}
-                        />
-                      )}
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Controller
-                  name="classStart"
-                  control={control}
-                  rules={{ required: true }}
-                  render={({ field }) => (
-                    <DatePicker
-                      label="Class Start"
-                      {...field}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          fullWidth
-                          error={!!errors.classStart}
-                          helperText={errors.classStart && "Required"}
-                          sx={{
-                            input: { color: "#ffffff" },
-                            label: { color: "#ffffff" },
-                          }}
-                        />
-                      )}
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Controller
-                  name="classEnd"
-                  control={control}
-                  rules={{ required: true }}
-                  render={({ field }) => (
-                    <DatePicker
-                      label="Class End"
-                      {...field}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          fullWidth
-                          error={!!errors.classEnd}
-                          helperText={errors.classEnd && "Required"}
-                          sx={{
-                            input: { color: "#ffffff" },
-                            label: { color: "#ffffff" },
-                          }}
-                        />
-                      )}
-                    />
-                  )}
-                />
-              </Grid>
+              {["registrationStart", "registrationEnd", "classStart", "classEnd"].map((field, index) => (
+                <Grid item xs={12} sm={6} key={field}>
+                  <Controller
+                    name={field}
+                    control={control}
+                    rules={{ required: true }}
+                    render={({ field: controllerField }) => (
+                      <DatePicker
+                        label={field.replace(/([A-Z])/g, " $1")}
+                        {...controllerField}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            fullWidth
+                            error={!!errors[field]}
+                            helperText={errors[field] && "Required"}
+                            sx={{
+                              input: { color: "#ffffff" },
+                              label: { color: "#ffffff" },
+                            }}
+                          />
+                        )}
+                      />
+                    )}
+                  />
+                </Grid>
+              ))}
             </Grid>
           </LocalizationProvider>
 
+          {/* Duration */}
           <TextField
             label="Session Duration (e.g. 4 weeks)"
             fullWidth
@@ -244,6 +189,7 @@ const CreateStudySession = ({ isAdmin }) => {
             sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
           />
 
+          {/* Fee */}
           <TextField
             label="Registration Fee"
             type="number"
@@ -255,6 +201,7 @@ const CreateStudySession = ({ isAdmin }) => {
             sx={{ input: { color: "#ffffff" }, label: { color: "#ffffff" } }}
           />
 
+          {/* Status */}
           <TextField
             label="Status"
             select
@@ -271,6 +218,7 @@ const CreateStudySession = ({ isAdmin }) => {
             <MenuItem value="pending">Pending</MenuItem>
           </TextField>
 
+          {/* Submit Button */}
           <Button
             type="submit"
             variant="contained"

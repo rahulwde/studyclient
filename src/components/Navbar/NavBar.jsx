@@ -15,12 +15,12 @@ import { Link, NavLink } from "react-router";
  
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, logOut } = use(AuthContext); // useContext ঠিকমত
+  const { user, logOut } = use(AuthContext);  
   const role = user?.role || null;
   // console.log(user.photoURL)
   const navItems = [
     { name: "Home", path: "/", icon: <FaCode /> },
-    { name: "Sessions", path: "/sessions", icon: <FaChalkboardTeacher /> },
+    { name: "Sessions", path: "/studySession", icon: <FaChalkboardTeacher /> },
     { name: "Resources", path: "/resources", icon: <FaBook /> },
     { name: "Accessibility", path: "/accessibility", icon: <FaWheelchair /> },
   ];

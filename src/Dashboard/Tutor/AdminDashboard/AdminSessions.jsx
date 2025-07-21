@@ -1,29 +1,29 @@
 import React, { useState } from "react";
-import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
 const AdminSessions = () => {
   const [modalSessionId, setModalSessionId] = useState(null);
   const [isPaid, setIsPaid] = useState("free");
   const [amount, setAmount] = useState(0);
 
- const {
-  data: sessions = [],
-  refetch,
-   
-} = useQuery({
-  queryKey: ['admin-sessions'],
-  queryFn: async () => {
-    const res = await axios.get('http://localhost:5000/admin/sessions');
-    return res.data;
-  },
-  // optional config:
-  staleTime: 1000 * 60 * 5, // 5 minutes
-  retry: 1,
-});
+  const axiosSecure = useAxiosSecure(); // ✅ secure axios instance
+
+  const {
+    data: sessions = [],
+    refetch,
+  } = useQuery({
+    queryKey: ["admin-sessions"],
+    queryFn: async () => {
+      const res = await axiosSecure.get("/admin/sessions");
+      return res.data;
+    },
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
+  });
 
   const handleApprove = async () => {
-    await axios.patch(`http://localhost:5000/admin/sessions/approve/${modalSessionId}`, {
+    await axiosSecure.patch(`/admin/sessions/approve/${modalSessionId}`, {
       isPaid,
       amount,
     });
@@ -31,14 +31,13 @@ const AdminSessions = () => {
     refetch();
   };
 
- const handleReject = async (id) => {
-  await axios.delete(`http://localhost:5000/admin/sessions/reject/${id}`);
-  refetch();
-};
-
+  const handleReject = async (id) => {
+    await axiosSecure.delete(`/admin/sessions/reject/${id}`);
+    refetch();
+  };
 
   const handleDelete = async (id) => {
-    await axios.delete(`http://localhost:5000/admin/sessions/${id}`);
+    await axiosSecure.delete(`/admin/sessions/${id}`);
     refetch();
   };
 
@@ -46,7 +45,7 @@ const AdminSessions = () => {
     const updatedTitle = prompt("Enter new session title", session.session_title);
     if (!updatedTitle) return;
 
-    await axios.patch(`http://localhost:5000/admin/sessions/update/${session._id}`, {
+    await axiosSecure.patch(`/admin/sessions/update/${session._id}`, {
       session_title: updatedTitle,
     });
     refetch();
@@ -57,12 +56,22 @@ const AdminSessions = () => {
       <h2 className="text-2xl font-bold mb-4">All Study Sessions</h2>
 
       {sessions.map((session) => (
-        <div key={session._id} className="border p-4 rounded mb-3 shadow">
+        <div key={session._id} className="border p-4 rounded mb-3 shadow bg-white">
           <h3 className="text-lg font-semibold">{session.session_title}</h3>
-          <p>Status: <span className={
-              session.status === 'approved' ? 'text-green-600' :
-              session.status === 'pending' ? 'text-yellow-500' :
-              'text-red-600'}>{session.status}</span></p>
+          <p>
+            Status:{" "}
+            <span
+              className={
+                session.status === "approved"
+                  ? "text-green-600"
+                  : session.status === "pending"
+                  ? "text-yellow-500"
+                  : "text-red-600"
+              }
+            >
+              {session.status}
+            </span>
+          </p>
           <p>Fee: {session.session_fee ?? 0}</p>
 
           {session.status === "pending" && (
