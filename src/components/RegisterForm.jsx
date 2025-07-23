@@ -10,7 +10,7 @@ const RegisterForm = () => {
   const location = useLocation();
   const from = location.state?.from?.pathname || "/";
   const axiosSecure = useAxiosSecure();
-  const { createUser, setUser } = use(AuthContext);
+  const { createUser, setUser ,updateUserProfile} = use(AuthContext);
 
   const {
     register,
@@ -36,8 +36,17 @@ const imgbbApi = `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMGB
       setUploading(true);
       const imageURL = await handleImageUpload(data.image[0]);
       const userCredential = await createUser(data.email, data.password);
-      await setUser(userCredential.user);
+ await updateUserProfile({
+      displayName: data.name,
+      photoURL: imageURL,
+    });
 
+    // Step 4: Update local state (optional)
+    setUser({
+      ...userCredential.user,
+      displayName: data.name,
+      photoURL: imageURL,
+    });
       const usersData = {
         role: "student",
         name: data.name,

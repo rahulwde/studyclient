@@ -1,11 +1,12 @@
 import React, { useContext } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
 import useAxiosSecure from "../hooks/useAxiosSecure";
 import { AuthContext } from "../components/Context/AuthContext";
 import { useForm } from "react-hook-form";
 import Swal from "sweetalert2";
+import Loader from "../components/Loader";
 
 const StudySessionDetailsPage = () => {
   const { id } = useParams();
@@ -15,7 +16,7 @@ const StudySessionDetailsPage = () => {
   const {
     data: session = {},
     isPending,
-    refetch,
+    
   } = useQuery({
     queryKey: ["studySession", id],
     queryFn: async () => {
@@ -23,7 +24,21 @@ const StudySessionDetailsPage = () => {
       return res.data;
     },
   });
+const {
+  data: userPayment = [],
+} = useQuery({
+  queryKey: ["paymentStatus", id, user?.email],
+  enabled: !!user?.email,
+  queryFn: async () => {
+    const res = await axiosSecure.get(`/payments`);
+    return res.data.filter(
+      (p) => p.sessionId === id && p.email === user?.email && p.paymentStatus === "paid"
+    );
+  },
+});
 
+
+  
   const { data: reviews = [], refetch: refetchReviews } = useQuery({
     queryKey: ["sessionReviews", id],
     queryFn: async () => {
@@ -31,8 +46,7 @@ const StudySessionDetailsPage = () => {
       return res.data;
     },
   });
-
-  const regClosed = moment().isAfter(moment(session.registrationEndDate));
+   const regClosed = moment().isAfter(moment(session.registrationEndDate));
   const isNotAllowed =
     !user || user?.role === "admin" || user?.role === "tutor";
 
@@ -65,8 +79,31 @@ const StudySessionDetailsPage = () => {
       Swal.fire("Error!", "Failed to submit the review.", "error");
     }
   };
+  const navigate = useNavigate()
+  if (isPending) return  <Loader/>
+const handlepay = async (id) => {
+  if (session.session_fee === 0) {
+    try {
+      const bookingData = {
+        sessionId: id,
+        email: user?.email,
+        studentName: user?.displayName || "Anonymous",
+        paymentStatus: "free",
+        bookedAt: new Date(),
+      };
 
-  if (isPending) return <p className="text-center text-gray-600">Loading...</p>;
+      const res = await axiosSecure.post("/bookedSession", bookingData);
+      if (res.data.insertedId) {
+        Swal.fire("Booked!", "Successfully booked this free session!", "success");
+      }
+    } catch (error) {
+      Swal.fire("Error", "Failed to book the free session.", "error");
+    }
+  } else {
+    navigate(`/payment/${id}`);
+  }
+};
+
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6 bg-white rounded shadow">
@@ -82,7 +119,6 @@ const StudySessionDetailsPage = () => {
       {/* Info */}
       <h1 className="text-3xl font-bold">{session.title}</h1>
       <p className="text-gray-600">Tutor: {session.tutorName}</p>
-      <p className="text-gray-600">Average Rating: ⭐ {session.avgRating || "No rating"}</p>
       <p className="text-gray-700">{session.description}</p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-700">
@@ -90,39 +126,43 @@ const StudySessionDetailsPage = () => {
         <p>Registration End: {moment(session.registrationEndDate).format("LL")}</p>
         <p>Class Start: {moment(session.classStartDate).format("LL")}</p>
         <p>Class End: {moment(session.classEndDate).format("LL")}</p>
-        <p>Duration: {session.sessionDuration} days</p>
+        <p>Duration: {session.duration} days</p>
         <p>
           Fee:{" "}
           {session.registrationFee === 0 ? (
             <span className="text-green-600 font-semibold">Free</span>
           ) : (
-            <span className="text-blue-600 font-semibold">${session.registrationFee}</span>
+            <span className="text-blue-600 font-semibold">${session.session_fee
+}</span>
           )}
         </p>
       </div>
 
       {/* Booking Button */}
-      <div className="pt-4">
-        {regClosed ? (
-          <button
-            className="bg-gray-400 text-white px-6 py-2 rounded cursor-not-allowed"
-            disabled
-          >
-            Registration Closed
-          </button>
-        ) : isNotAllowed ? (
-          <button
-            className="bg-yellow-400 text-white px-6 py-2 rounded cursor-not-allowed"
-            disabled
-          >
-            Login as Student to Book
-          </button>
-        ) : (
-          <button className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded">
-            Book Now
-          </button>
-        )}
-      </div>
+    <div className="pt-4">
+  {regClosed ? (
+    <button className="bg-gray-400 text-white px-6 py-2 rounded cursor-not-allowed" disabled>
+      Registration Closed
+    </button>
+  ) : isNotAllowed ? (
+    <button className="bg-yellow-400 text-white px-6 py-2 rounded cursor-not-allowed" disabled>
+      Login as Student to Book
+    </button>
+  ) : userPayment.length > 0 ? (
+    <button className="bg-green-500 text-white px-6 py-2 rounded cursor-not-allowed" disabled>
+      ✅ Booked Session
+    </button>
+  ) : (
+    <button
+      onClick={() => handlepay(session._id)}
+      className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded"
+    >
+      Book Now
+    </button>
+  )}
+</div>
+
+
 
       {/* Reviews */}
       <div className="mt-8">
@@ -144,7 +184,7 @@ const StudySessionDetailsPage = () => {
       </div>
 
       {/* Review Form */}
-      {user?.role === "student" && (
+       
         <div className="mt-8 border-t pt-6">
           <h3 className="text-xl font-semibold mb-2">Leave Your Review</h3>
           <form
@@ -182,7 +222,7 @@ const StudySessionDetailsPage = () => {
             </button>
           </form>
         </div>
-      )}
+  
     </div>
   );
 };

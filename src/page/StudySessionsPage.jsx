@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
  import { Link } from "react-router";
 import useAxiosSecure from "../hooks/useAxiosSecure";
+import Loader from "../components/Loader";
 
 const StudySessionsPage = () => {
   const axiosSecure = useAxiosSecure();
@@ -20,7 +21,7 @@ const StudySessionsPage = () => {
     },
   });
 
-  if (isPending) return <p className="text-center text-gray-600">লোড হচ্ছে...</p>;
+  if (isPending) return  <Loader/>
   if (isError) return <p className="text-center text-red-500">ত্রুটি: {error.message}</p>;
 
   return (

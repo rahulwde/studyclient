@@ -1,11 +1,11 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState,  use } from "react";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import { AuthContext } from "../../../components/Context/AuthContext";
 
 const UserManage = () => {
   const [usersData, setUsersData] = useState([]);
   const axiosSecure = useAxiosSecure();
-  const { user } = useContext(AuthContext);
+  const { user } = use(AuthContext);
 
   // Load all users once
   useEffect(() => {

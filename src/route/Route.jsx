@@ -11,68 +11,110 @@ import UploadMaterialForm from "../Dashboard/ModaratorDashboard/UploadMaterialFo
 import TutorMaterials from "../Dashboard/ModaratorDashboard/TutorMaterials";
 import AdminAllMaterials from "../Dashboard/Tutor/AdminDashboard/AdminAllMaterials";
 import StudySessionsPage from "../page/StudySessionsPage";
-import StudySessionDetailsPage from "../page/StudySessionsPage";
- 
-
-
-
-
-
-
-
+import StudySessionDetailsPage from "../page/SessionDetailsPage";
+import DashBoard from "../Dashboard/DashBoard";
+import PrivateRoute from "../components/PrivateRoute";
+import Payment from "../Dashboard/payment/Payment";
+import UserManage from "../Dashboard/Tutor/AdminDashboard/UserMange";
+import CreateStudySession from "../Dashboard/Tutor/CreateStudySessionForm";
+import MyBookedSessions from "../Dashboard/Student/MyBookedSession";
+import BookedSessionDetailsPage from "../Dashboard/Student/BookedSessionDetailsPage";
+import CreateNoteForm from "../Dashboard/Student/CreateNoteForm";
+import ManagePersonalNotes from "../Dashboard/Student/ManagePersonalNotes";
+import ViewSessionsForMaterials from "../Dashboard/Student/ViewSessionsForMaterials";
 
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: <MainLayout/>,
+    element: <MainLayout />,
     children: [
       {
-        index: true , Component: Home
+        index: true,
+        Component: Home,
       },
       {
-        path:"login",
-        element: <LoginForm/>
+        path: "login",
+        element: <LoginForm />,
       },
       {
-        path:"register",
-        element:<RegisterForm></RegisterForm>
+        path: "register",
+        element: <RegisterForm></RegisterForm>,
       },
       {
-        path:"createSession",
-        Component : CreateStudySessionForm 
+        path: "createSession",
+        Component: CreateStudySessionForm,
       },
       {
-        path:"mySession",
-        element:<MyStudySessions></MyStudySessions>
+        path: "mySession",
+        element: <MyStudySessions></MyStudySessions>,
       },
       {
-        path:"studySession",
-        Component:StudySessionsPage
+        path: "studySession",
+        Component: StudySessionsPage,
       },
- 
+
       {
-        path:"studySession/:id",
-        Component:StudySessionDetailsPage
+        path: "studySession/:id",
+        Component: StudySessionDetailsPage,
+      },
+      {
+        path: "payment/:id",
+        element: <Payment></Payment>,
+      },
+    ],
+  },
+  {
+    path: "/dashboard",
+    element: (
+      <PrivateRoute>
+        <DashBoard></DashBoard>{" "}
+      </PrivateRoute>
+    ),
+    children: [
+      {
+        path: "allSession",
+        element: <AdminSessions></AdminSessions>,
+      },
+      {
+        path: "allMaterials",
+        element: <AdminAllMaterials></AdminAllMaterials>,
+      },
+      {
+        path: "allUser",
+        element: <UserManage></UserManage>,
+      },
+      {
+        path: "createSession",
+        element: <CreateStudySession></CreateStudySession>,
+      },
+      {
+        path: "mySession",
+        element: <MyStudySessions></MyStudySessions>,
+      },
+      {
+        path: "material",
+        element: <TutorMaterials></TutorMaterials>,
+      },
+      {
+        path: "myBookedSessions",
+        element: <MyBookedSessions />,
+      },
+      {
+        path: "bookedSessionDetails/:id",
+        element: <BookedSessionDetailsPage></BookedSessionDetailsPage>,
+      },
+      {path:"createNote",
+        element:<CreateNoteForm></CreateNoteForm>
+
+      },
+      {
+        path:"PersonalNotes",
+        element:<ManagePersonalNotes></ManagePersonalNotes>
+      },
+      {
+        path:"viewMaterials",
+        element:<ViewSessionsForMaterials></ViewSessionsForMaterials>
       }
- 
-    ]
+    ],
   },
-  {
-    path:"/dashBoard",
-    element:<AdminDashbord></AdminDashbord>
-  },
-  {
-    path:"/adminSession",
-    element:<AdminSessions></AdminSessions>
-  },{
-    path:"/uploadMaterial",
-    element:<UploadMaterialForm></UploadMaterialForm>
-  },{
-    path:"tutormaterials",
-    Component:TutorMaterials
-  },
-  {
-    path:"adminMaterials",
-    Component:AdminAllMaterials
-  }
 ]);
