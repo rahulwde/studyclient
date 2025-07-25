@@ -22,6 +22,10 @@ import BookedSessionDetailsPage from "../Dashboard/Student/BookedSessionDetailsP
 import CreateNoteForm from "../Dashboard/Student/CreateNoteForm";
 import ManagePersonalNotes from "../Dashboard/Student/ManagePersonalNotes";
 import ViewSessionsForMaterials from "../Dashboard/Student/ViewSessionsForMaterials";
+import AdminRoute from "../root/AdminRoute";
+import Unauthorized from "../components/Unauthorized";
+import TutorRoute from "../root/TutorRoute";
+import StudentRoute from "../root/StudentRoute";
 
 export const router = createBrowserRouter([
   {
@@ -51,6 +55,9 @@ export const router = createBrowserRouter([
       {
         path: "studySession",
         Component: StudySessionsPage,
+      },{
+       path:"unauthorized",
+       element:<Unauthorized></Unauthorized>
       },
 
       {
@@ -73,47 +80,47 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "allSession",
-        element: <AdminSessions></AdminSessions>,
+        element: <AdminRoute><AdminSessions></AdminSessions></AdminRoute>
       },
       {
         path: "allMaterials",
-        element: <AdminAllMaterials></AdminAllMaterials>,
+        element: <AdminDashbord><AdminAllMaterials></AdminAllMaterials></AdminDashbord>
       },
       {
         path: "allUser",
-        element: <UserManage></UserManage>,
+        element:<AdminDashbord> <UserManage></UserManage></AdminDashbord>
       },
       {
         path: "createSession",
-        element: <CreateStudySession></CreateStudySession>,
+        element: <TutorRoute><CreateStudySession></CreateStudySession></TutorRoute>,
       },
       {
         path: "mySession",
-        element: <MyStudySessions></MyStudySessions>,
+        element: <TutorRoute><MyStudySessions></MyStudySessions></TutorRoute>,
       },
       {
         path: "material",
-        element: <TutorMaterials></TutorMaterials>,
+        element: <TutorRoute><TutorMaterials></TutorMaterials></TutorRoute>,
       },
       {
         path: "myBookedSessions",
-        element: <MyBookedSessions />,
+        element:<StudentRoute> <MyBookedSessions /></StudentRoute>,
       },
       {
         path: "bookedSessionDetails/:id",
-        element: <BookedSessionDetailsPage></BookedSessionDetailsPage>,
+        element: <StudentRoute><BookedSessionDetailsPage></BookedSessionDetailsPage></StudentRoute>,
       },
       {path:"createNote",
-        element:<CreateNoteForm></CreateNoteForm>
+        element:<StudentRoute><CreateNoteForm></CreateNoteForm></StudentRoute>
 
       },
       {
         path:"PersonalNotes",
-        element:<ManagePersonalNotes></ManagePersonalNotes>
+        element:<StudentRoute><ManagePersonalNotes></ManagePersonalNotes></StudentRoute>
       },
       {
         path:"viewMaterials",
-        element:<ViewSessionsForMaterials></ViewSessionsForMaterials>
+        element:<StudentRoute><ViewSessionsForMaterials></ViewSessionsForMaterials></StudentRoute>
       }
     ],
   },

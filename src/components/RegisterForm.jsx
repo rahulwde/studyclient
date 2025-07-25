@@ -1,8 +1,9 @@
-import React, { use, useState } from "react";
+import React, { useContext, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useLocation } from "react-router";
 import { AuthContext } from "./Context/AuthContext";
 import useAxiosSecure from "../hooks/useAxiosSecure";
+import { FcGoogle } from "react-icons/fc";
 
 const RegisterForm = () => {
   const [uploading, setUploading] = useState(false);
@@ -10,7 +11,7 @@ const RegisterForm = () => {
   const location = useLocation();
   const from = location.state?.from?.pathname || "/";
   const axiosSecure = useAxiosSecure();
-  const { createUser, setUser ,updateUserProfile} = use(AuthContext);
+  const { createUser, setUser, updateUserProfile, googleSignIn } = useContext(AuthContext);
 
   const {
     register,
@@ -22,7 +23,7 @@ const RegisterForm = () => {
     const formData = new FormData();
     formData.append("image", imageFile);
 
-const imgbbApi = `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMGBB_API_KEY}`;
+    const imgbbApi = `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMGBB_API_KEY}`;
     const res = await fetch(imgbbApi, {
       method: "POST",
       body: formData,
@@ -34,25 +35,28 @@ const imgbbApi = `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMGB
   const onSubmit = async (data) => {
     try {
       setUploading(true);
+
       const imageURL = await handleImageUpload(data.image[0]);
       const userCredential = await createUser(data.email, data.password);
- await updateUserProfile({
-      displayName: data.name,
-      photoURL: imageURL,
-    });
 
-    // Step 4: Update local state (optional)
-    setUser({
-      ...userCredential.user,
-      displayName: data.name,
-      photoURL: imageURL,
-    });
+      await updateUserProfile({
+        displayName: data.name,
+        photoURL: imageURL,
+      });
+
+      setUser({
+        ...userCredential.user,
+        displayName: data.name,
+        photoURL: imageURL,
+      });
+
       const usersData = {
         role: "student",
         name: data.name,
         email: data.email,
         image: imageURL,
       };
+
       await axiosSecure.post("/users", usersData);
       navigate(from, { replace: true });
     } catch (err) {
@@ -62,6 +66,30 @@ const imgbbApi = `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMGB
       setUploading(false);
     }
   };
+
+const handleGoogleLogin = async () => {
+  try {
+    const result = await googleSignIn();
+    const loggedInUser = result.user;
+
+    const usersData = {
+      role: "student",
+      name: loggedInUser.displayName,
+      email: loggedInUser.email,
+      image: loggedInUser.photoURL,
+    };
+
+    // even if same email, backend will skip insert
+    await axiosSecure.post("/users", usersData);
+
+    setUser(loggedInUser);
+    navigate(from, { replace: true });
+  } catch (error) {
+    console.error("Google Sign-in Error:", error.message);
+    alert("Google login failed. Please try again.");
+  }
+};
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 to-blue-200 p-4">
@@ -125,6 +153,19 @@ const imgbbApi = `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMGB
             {uploading ? "Creating..." : "Sign Up"}
           </button>
         </form>
+
+        {/* Google Sign In */}
+        <div className="text-center">
+          <p className="my-2 text-gray-500">or</p>
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            className="w-full flex justify-center items-center gap-2 bg-white border border-gray-300 hover:shadow-md text-gray-700 py-2 rounded-md transition"
+          >
+            <FcGoogle className="text-2xl" />
+            Sign up with Google
+          </button>
+        </div>
       </div>
     </div>
   );

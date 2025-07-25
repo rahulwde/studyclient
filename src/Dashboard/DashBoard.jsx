@@ -1,8 +1,11 @@
 import {  NavLink, Outlet, useLocation } from "react-router";
 import { Link } from "react-router";
+import useUserRole from "../hooks/useUserRole";
 
 const DashBoard = () => {
   const location = useLocation();
+  const {role , roleLoading} = useUserRole()
+  console.log(role)
 
   return (
     <div className="min-h-screen flex bg-gray-100">
@@ -24,8 +27,10 @@ const DashBoard = () => {
                 Dashboard Home
               </NavLink>
             </li>
-
-            <li>
+         {
+          !roleLoading && role ==="admin" && 
+          <>
+           <li>
               <NavLink
                 to="/dashboard/allSession"
                 className={({ isActive }) =>
@@ -63,7 +68,14 @@ const DashBoard = () => {
                  All User
               </NavLink>
             </li>
-            <li>
+          
+          </> 
+         }
+           
+            {
+               !roleLoading && role ==="tutor" && 
+               <>
+               <li>
               <NavLink
                 to="/dashboard/createSession"
                 className={({ isActive }) =>
@@ -99,7 +111,13 @@ const DashBoard = () => {
                 My Materials
               </NavLink>
             </li>
-            <li>
+               </>
+            }
+            {
+                !roleLoading && role ==="student" && 
+                <>
+                             
+                <li>
               <NavLink
                 to="/dashboard/myBookedSessions"
                 className={({ isActive }) =>
@@ -146,7 +164,11 @@ const DashBoard = () => {
               >
                ViewMaterials
               </NavLink>
-            </li>
+            </li>                
+                
+                
+                </>
+            }
           </ul>
         </div>
 
