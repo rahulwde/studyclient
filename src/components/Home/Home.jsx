@@ -4,13 +4,15 @@ import WhyChooseUs from '../WhyChooseUs';
 import WhatWeOffer from '../WhatWeOffer';
 import RequestFreeTrial from '../RequestFreeTrial ';
 import SubjectCategories from '../SubjectCategories';
-import ClientTestimonials from '../ClientTestimonials';
+// import ClientTestimonials from '../ClientTestimonials';
+import AvailableSessions from '../AvailableSessions';
 // import OurClientsSay from '../OurClientsSay';
 
 const Home = () => {
   return (
     <div>
       <HeroSlider></HeroSlider>
+      <AvailableSessions/>
       <WhyChooseUs/>
       <WhatWeOffer/>
       <RequestFreeTrial/>

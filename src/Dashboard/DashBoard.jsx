@@ -17,7 +17,7 @@ const DashBoard = () => {
           <ul className="space-y-2">
             <li>
               <NavLink
-                to="/dashboard"
+                to="dashboard/home"
                 className={({ isActive }) =>
                   isActive
                     ? "block bg-indigo-500 text-white font-semibold rounded px-4 py-2"

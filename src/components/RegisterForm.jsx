@@ -1,17 +1,17 @@
-import React, { useContext, useState } from "react";
+import React, { use, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useLocation } from "react-router";
 import { AuthContext } from "./Context/AuthContext";
-import useAxiosSecure from "../hooks/useAxiosSecure";
-import { FcGoogle } from "react-icons/fc";
+ import { FcGoogle } from "react-icons/fc";
+import useAxiosregister from "../hooks/useAxiosregister";
 
 const RegisterForm = () => {
   const [uploading, setUploading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || "/";
-  const axiosSecure = useAxiosSecure();
-  const { createUser, setUser, updateUserProfile, googleSignIn } = useContext(AuthContext);
+ const useAxiosSecure = useAxiosregister()
+  const { createUser, setUser, updateUserProfile, googleSignIn } = use(AuthContext);
 
   const {
     register,
@@ -57,7 +57,7 @@ const RegisterForm = () => {
         image: imageURL,
       };
 
-      await axiosSecure.post("/users", usersData);
+      await useAxiosSecure.post("/users", usersData);
       navigate(from, { replace: true });
     } catch (err) {
       console.error("Signup Error:", err.message);
@@ -80,7 +80,7 @@ const handleGoogleLogin = async () => {
     };
 
     // even if same email, backend will skip insert
-    await axiosSecure.post("/users", usersData);
+    await useAxiosSecure.post("/users", usersData);
 
     setUser(loggedInUser);
     navigate(from, { replace: true });

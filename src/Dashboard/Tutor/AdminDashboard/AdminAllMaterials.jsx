@@ -1,16 +1,15 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState, } from "react";
 import Swal from "sweetalert2";
-import useAxiosSecure from "../../../hooks/useAxiosSecure"; // ✅ custom secure axios hook
 import { AuthContext } from "../../../components/Context/AuthContext";
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
 const AdminAllMaterials = () => {
   const [materials, setMaterials] = useState([]);
   const axiosSecure = useAxiosSecure();
-  const { user } = useContext(AuthContext);
 
   useEffect(() => {
     axiosSecure
-      .get("/materials") // ✅ all materials for admin
+      .get("/all-materials") // ✅ all materials for admin
       .then((res) => setMaterials(res.data))
       .catch((err) => console.error("Failed to fetch materials:", err));
   }, [axiosSecure]);

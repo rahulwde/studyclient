@@ -7,7 +7,7 @@ const AdminSessions = () => {
   const [isPaid, setIsPaid] = useState("free");
   const [amount, setAmount] = useState(0);
 
-  const axiosSecure = useAxiosSecure(); // ✅ secure axios instance
+  const axiosSecure = useAxiosSecure();
 
   const {
     data: sessions = [],
@@ -52,70 +52,95 @@ const AdminSessions = () => {
   };
 
   return (
-    <div className="p-5">
-      <h2 className="text-2xl font-bold mb-4">All Study Sessions</h2>
+    <div className="p-4 md:p-8">
+      <h2 className="text-3xl font-bold mb-6 text-center">All Study Sessions</h2>
 
-      {sessions.map((session) => (
-        <div key={session._id} className="border p-4 rounded mb-3 shadow bg-white">
-          <h3 className="text-lg font-semibold">{session.session_title}</h3>
-          <p>
-            Status:{" "}
-            <span
-              className={
-                session.status === "approved"
-                  ? "text-green-600"
-                  : session.status === "pending"
-                  ? "text-yellow-500"
-                  : "text-red-600"
-              }
-            >
-              {session.status}
-            </span>
-          </p>
-          <p>Fee: {session.session_fee ?? 0}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {sessions.map((session) => (
+          <div
+            key={session._id}
+            className="bg-white shadow-lg rounded-xl overflow-hidden hover:shadow-xl transition-all duration-300"
+          >
+            {session.image ? (
+              <img
+                src={session.image}
+                alt={session.session_title}
+                className="w-full h-48 object-cover"
+              />
+            ) : (
+              <div className="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500">
+                No Image
+              </div>
+            )}
 
-          {session.status === "pending" && (
-            <div className="mt-2 space-x-2">
-              <button
-                onClick={() => setModalSessionId(session._id)}
-                className="bg-blue-500 text-white px-4 py-1 rounded"
-              >
-                Approve
-              </button>
-              <button
-                onClick={() => handleReject(session._id)}
-                className="bg-red-500 text-white px-4 py-1 rounded"
-              >
-                Reject
-              </button>
+            <div className="p-4">
+              <h3 className="text-lg font-semibold mb-1">{session.session_title}</h3>
+
+              <p className="mb-1">
+                <span className="font-medium">Status:</span>{" "}
+                <span
+                  className={
+                    session.status === "approved"
+                      ? "text-green-600"
+                      : session.status === "pending"
+                      ? "text-yellow-500"
+                      : "text-red-600"
+                  }
+                >
+                  {session.status}
+                </span>
+              </p>
+
+              <p className="mb-3">
+                <span className="font-medium">Fee:</span> {session.session_fee ?? 0}
+              </p>
+
+              {session.status === "pending" && (
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setModalSessionId(session._id)}
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1 rounded transition-all"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    onClick={() => handleReject(session._id)}
+                    className="bg-red-500 hover:bg-red-600 text-white px-4 py-1 rounded transition-all"
+                  >
+                    Reject
+                  </button>
+                </div>
+              )}
+
+              {session.status === "approved" && (
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => handleUpdate(session)}
+                    className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-1 rounded transition-all"
+                  >
+                    Update
+                  </button>
+                  <button
+                    onClick={() => handleDelete(session._id)}
+                    className="bg-red-600 hover:bg-red-700 text-white px-4 py-1 rounded transition-all"
+                  >
+                    Delete
+                  </button>
+                </div>
+              )}
             </div>
-          )}
+          </div>
+        ))}
+      </div>
 
-          {session.status === "approved" && (
-            <div className="mt-2 space-x-2">
-              <button
-                onClick={() => handleUpdate(session)}
-                className="bg-yellow-500 text-white px-4 py-1 rounded"
-              >
-                Update
-              </button>
-              <button
-                onClick={() => handleDelete(session._id)}
-                className="bg-red-600 text-white px-4 py-1 rounded"
-              >
-                Delete
-              </button>
-            </div>
-          )}
-        </div>
-      ))}
-
+      {/* Approval Modal */}
       {modalSessionId && (
         <div className="fixed inset-0 bg-black bg-opacity-30 flex justify-center items-center z-50">
-          <div className="bg-white p-6 rounded shadow-md">
-            <h3 className="text-xl font-bold mb-4">Approve Session</h3>
+          <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-sm">
+            <h3 className="text-xl font-bold mb-4 text-center">Approve Session</h3>
+
             <select
-              className="border p-2 w-full mb-3"
+              className="border border-gray-300 p-2 w-full mb-3 rounded"
               value={isPaid}
               onChange={(e) => setIsPaid(e.target.value)}
             >
@@ -127,21 +152,21 @@ const AdminSessions = () => {
               <input
                 type="number"
                 placeholder="Enter amount"
-                className="border p-2 w-full mb-3"
+                className="border border-gray-300 p-2 w-full mb-3 rounded"
                 onChange={(e) => setAmount(e.target.value)}
               />
             )}
 
-            <div className="flex justify-end space-x-2">
+            <div className="flex justify-end gap-2">
               <button
                 onClick={handleApprove}
-                className="bg-green-600 text-white px-4 py-1 rounded"
+                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded"
               >
                 Confirm
               </button>
               <button
                 onClick={() => setModalSessionId(null)}
-                className="bg-gray-500 text-white px-4 py-1 rounded"
+                className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded"
               >
                 Cancel
               </button>

@@ -21,8 +21,7 @@ const Navbar = () => {
   const navItems = [
     { name: "Home", path: "/", icon: <FaCode /> },
     { name: "Sessions", path: "/studySession", icon: <FaChalkboardTeacher /> },
-    { name: "Resources", path: "/resources", icon: <FaBook /> },
-    { name: "Accessibility", path: "/accessibility", icon: <FaWheelchair /> },
+    
   ];
 
   const dashboardPath = role ? `/dashboard/${role}` : "/dashboard";
@@ -91,6 +90,7 @@ const Navbar = () => {
               Logout
             </button>
           ) : (
+           <>
             <NavLink
               to="/login"
               className="px-4 py-1 border border-blue-600 text-blue-600 rounded hover:bg-blue-50 flex items-center gap-1"
@@ -98,6 +98,14 @@ const Navbar = () => {
               <FaSignInAlt />
               Login
             </NavLink>
+             <NavLink
+              to="/register"
+              className="px-4 py-1 border border-blue-600 text-blue-600 rounded hover:bg-blue-50 flex items-center gap-1"
+            >
+              <FaSignInAlt />
+              Register
+            </NavLink>
+           </>
           )}
         </div>
 

@@ -7,12 +7,14 @@ import useAxiosSecure from "./useAxiosSecure";
 const useUserRole = () => {
   const { user, loading } =  use(AuthContext)
   const axiosSecure = useAxiosSecure()
+  console.log(user.email)
 
   const { data: roleData, isLoading, error, refetch } = useQuery({
     enabled: !loading && !!user?.email,
     queryKey: ["user-role", user?.email],
     queryFn: async () => {
       const res = await axiosSecure.get(`/users/role/${user.email}`);
+      
       return res.data.role;
     },
   });

@@ -26,11 +26,14 @@ import AdminRoute from "../root/AdminRoute";
 import Unauthorized from "../components/Unauthorized";
 import TutorRoute from "../root/TutorRoute";
 import StudentRoute from "../root/StudentRoute";
+import DashboardHome from "../Dashboard/DashboardHome";
+import ErrorElement from "../components/ErrorElement";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <MainLayout />,
+    errorElement:<ErrorElement></ErrorElement>,
     children: [
       {
         index: true,
@@ -44,18 +47,12 @@ export const router = createBrowserRouter([
         path: "register",
         element: <RegisterForm></RegisterForm>,
       },
-      {
-        path: "createSession",
-        Component: CreateStudySessionForm,
-      },
-      {
-        path: "mySession",
-        element: <MyStudySessions></MyStudySessions>,
-      },
+      
+     
       {
         path: "studySession",
-        Component: StudySessionsPage,
-      },{
+        element:<PrivateRoute><StudySessionsPage></StudySessionsPage></PrivateRoute>
+       },{
        path:"unauthorized",
        element:<Unauthorized></Unauthorized>
       },
@@ -79,16 +76,20 @@ export const router = createBrowserRouter([
     ),
     children: [
       {
+        path:"home",
+        Component:<DashboardHome></DashboardHome>
+      },
+      {
         path: "allSession",
         element: <AdminRoute><AdminSessions></AdminSessions></AdminRoute>
       },
       {
         path: "allMaterials",
-        element: <AdminDashbord><AdminAllMaterials></AdminAllMaterials></AdminDashbord>
+        element:<AdminRoute><AdminAllMaterials></AdminAllMaterials></AdminRoute>
       },
       {
         path: "allUser",
-        element:<AdminDashbord> <UserManage></UserManage></AdminDashbord>
+        element: <AdminRoute><UserManage></UserManage></AdminRoute>
       },
       {
         path: "createSession",
