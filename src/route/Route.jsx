@@ -59,8 +59,8 @@ export const router = createBrowserRouter([
 
       {
         path: "studySession/:id",
-        Component: StudySessionDetailsPage,
-      },
+        element:<PrivateRoute><StudySessionDetailsPage></StudySessionDetailsPage></PrivateRoute>
+       },
       {
         path: "payment/:id",
         element: <Payment></Payment>,

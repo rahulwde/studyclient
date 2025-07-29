@@ -2,7 +2,7 @@
 import { useContext } from "react";
   import Loader from "./Loader";
 import { AuthContext } from "./Context/AuthContext";
-import { useLocation } from "react-router";
+import { Navigate, useLocation } from "react-router";
  
 const PrivateRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);

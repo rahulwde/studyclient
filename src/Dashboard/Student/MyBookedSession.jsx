@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router"; 
+import { Link } from "react-router"; // or "react-router-dom" if that's what you're using
 import Swal from "sweetalert2";
 import { AuthContext } from "../../components/Context/AuthContext";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
@@ -10,7 +10,6 @@ const MyBookedSessions = () => {
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
 
-  // ✅ Fetch booked sessions
   const { data: bookedSessions = [], isLoading } = useQuery({
     queryKey: ["bookedSessions", user?.email],
     enabled: !!user?.email,
@@ -19,8 +18,7 @@ const MyBookedSessions = () => {
       return res.data;
     },
   });
-console.log(bookedSessions)
-  // ✅ Mutation to delete a booked session
+
   const deleteMutation = useMutation({
     mutationFn: async (id) => {
       const res = await axiosSecure.delete(`/bookedSessions/${id}`);
@@ -35,7 +33,6 @@ console.log(bookedSessions)
     },
   });
 
-  // ✅ Handle Delete
   const handleDelete = (id) => {
     Swal.fire({
       title: "Are you sure?",
@@ -55,29 +52,37 @@ console.log(bookedSessions)
   if (isLoading) return <p className="text-center mt-10 text-white">Loading...</p>;
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
-      <h2 className="text-2xl font-bold mb-6 text-white">My Booked Study Sessions</h2>
+    <div className="max-w-7xl mx-auto p-6">
+      <h2 className="text-3xl font-bold mb-6 text-white">My Booked Study Sessions</h2>
 
       {bookedSessions.length === 0 ? (
         <p className="text-gray-300">You haven’t booked any sessions yet.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full bg-white rounded-lg overflow-hidden shadow">
+        <div className="overflow-x-auto rounded-lg shadow-lg">
+          <table className="min-w-full bg-white">
             <thead className="bg-indigo-600 text-white">
               <tr>
-                <th className="text-left py-3 px-4">#</th>
-                <th className="text-left py-3 px-4">Title</th>
-                <th className="text-left py-3 px-4">Tutor</th>
-                <th className="text-left py-3 px-4">Fee</th>
-                <th className="text-left py-3 px-4">Booked Date</th>
-                <th className="text-left py-3 px-4">Actions</th>
+                <th className="py-3 px-4 text-left">#</th>
+                <th className="py-3 px-4 text-left">Image</th>
+                <th className="py-3 px-4 text-left">Title</th>
+                <th className="py-3 px-4 text-left">Tutor</th>
+                <th className="py-3 px-4 text-left">Fee</th>
+                <th className="py-3 px-4 text-left">Booked Date</th>
+                <th className="py-3 px-4 text-left">Actions</th>
               </tr>
             </thead>
             <tbody>
               {bookedSessions.map((session, index) => (
-                <tr key={session._id} className="border-t hover:bg-gray-100">
+                <tr key={session._id} className="border-t hover:bg-gray-50 transition">
                   <td className="py-3 px-4">{index + 1}</td>
-                  <td className="py-3 px-4">{session.sessionTitle}</td>
+                  <td className="py-3 px-4">
+                    <img
+                      src={session.image || "https://via.placeholder.com/60x40?text=No+Image"}
+                      alt="Session"
+                      className="w-20 h-14 object-cover rounded-md shadow"
+                    />
+                  </td>
+                  <td className="py-3 px-4 font-medium text-gray-800">{session.sessionTitle}</td>
                   <td className="py-3 px-4">{session.tutorName}</td>
                   <td className="py-3 px-4">
                     {session.fee === 0 ? "Free" : `৳${session.sessionFee}`}
@@ -88,13 +93,13 @@ console.log(bookedSessions)
                   <td className="py-3 px-4 space-x-2">
                     <Link
                       to={`/dashboard/bookedSessionDetails/${session._id}`}
-                      className="bg-indigo-600 text-white px-3 py-1 rounded hover:bg-indigo-700 transition"
+                      className="inline-block bg-indigo-600 text-white px-4 py-1.5 rounded-lg hover:bg-indigo-700 transition-transform transform hover:scale-105"
                     >
                       View
                     </Link>
                     <button
                       onClick={() => handleDelete(session._id)}
-                      className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition"
+                      className="inline-block bg-red-500 text-white px-4 py-1.5 rounded-lg hover:bg-red-600 transition-transform transform hover:scale-105"
                     >
                       Delete
                     </button>

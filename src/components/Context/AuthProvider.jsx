@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
  import { createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from 'firebase/auth';
 import { auth } from '../firebase/firebase.init';
 import { AuthContext } from './AuthContext';
- 
+  
 const AuthProvider = ({children}) => {
- const [loading,setLoading]= useState(true)
+  const [loading,setLoading]= useState(true)
      const googleProvider = new GoogleAuthProvider();
 
   const [user,setUser]=useState(null)
@@ -28,6 +28,7 @@ useEffect(()=>{
   const unSubsCribe = onAuthStateChanged(auth,(loggedUser)=>{
     setUser(loggedUser)
     setLoading(false)
+    
   })
   return ()=> unSubsCribe()
 },[])

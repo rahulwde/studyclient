@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import useAxiosSecure from '../../hooks/useAxiosSecure';
 import moment from 'moment';
+import Loader from '../../components/Loader';
 
 const BookedSessionDetailsPage = () => {
   const { id } = useParams(); // book ID from URL
@@ -16,8 +17,7 @@ const BookedSessionDetailsPage = () => {
     },
   });
 
-  if (isLoading) return <div className="text-center mt-10">Loading session details...</div>;
-
+  if (isLoading) return  <Loader></Loader>
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
       <div className="bg-white shadow-lg rounded-xl p-6">
