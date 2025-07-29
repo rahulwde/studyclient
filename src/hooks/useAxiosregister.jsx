@@ -3,7 +3,7 @@ import React from 'react';
 
 const useAxiosregister = () => {
   const axiosSecurereg = axios.create({
-    baseURL:"http://localhost:5000"
+    baseURL:"https://study-collab-server.vercel.app"
   })
   return axiosSecurereg
 };

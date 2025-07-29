@@ -23,7 +23,7 @@ const Footer = () => {
           className="space-y-3"
         >
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-            TutorPro
+           ProgAccess
           </h2>
           <p>
             Empowering learners through accessible and expert tutoring. Your success starts here.
@@ -58,10 +58,10 @@ const Footer = () => {
         >
           <h3 className="font-semibold text-lg mb-3">Popular Subjects</h3>
           <ul className="space-y-2">
-            <li><a href="#" className="hover:underline">Math</a></li>
+            <li><a href="#" className="hover:underline">Web Development</a></li>
             <li><a href="#" className="hover:underline">Python</a></li>
             <li><a href="#" className="hover:underline">Data Science</a></li>
-            <li><a href="#" className="hover:underline">English</a></li>
+            <li><a href="#" className="hover:underline">ASP.Net</a></li>
           </ul>
         </motion.div>
 
